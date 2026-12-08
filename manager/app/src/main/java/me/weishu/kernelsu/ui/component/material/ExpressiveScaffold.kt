@@ -1,7 +1,9 @@
 package me.weishu.kernelsu.ui.component.material
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -12,6 +14,7 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import me.weishu.kernelsu.ui.isCouiStyle
 import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 
 @Composable
@@ -30,6 +33,24 @@ fun ExpressiveScaffold(
     // In wallpaper mode the page canvas is transparent so the wallpaper stays continuous, while the
     // bars draw their own reading platform (chrome) with a soft outer edge.
     val wallpaperActive = LocalFolkWallpaperTokens.current != null
+
+    if (isCouiStyle) {
+        // COUI page container: the COUI scaffold installs the backdrop source its bars sample, and
+        // the background comes from the shared Monet-derived COUI palette.
+        Box(modifier = modifier.fillMaxSize()) {
+            com.itos.coui.layout.Scaffold(
+                topBar = topBar,
+                bottomBar = bottomBar,
+                containerColor = if (wallpaperActive) Color.Transparent else containerColor,
+                windowInsets = contentWindowInsets,
+                floatingActionButton = { floatingActionButton() },
+                content = content,
+            )
+            snackbarHost()
+        }
+        return
+    }
+
     Scaffold(
         modifier = modifier,
         topBar = {
