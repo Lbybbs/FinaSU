@@ -1,0 +1,76 @@
+name: COUI Manager
+
+on:
+  push:
+    branches: [ master ]
+    paths:
+      - '.github/workflows/coui-manager.yml'
+      - 'manager/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./manager
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK components
+        run: |
+          sdkmanager --install "platforms;android-37.0" "build-tools;37.0.0" "ndk;29.0.14206865" "platform-tools"
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+
+      # The manager packages ksud as lib/<abi>/libksud.so. Reuse the published binary so this
+      # workflow only has to build the UI layer, not the whole Rust userspace.
+      - name: Stage libksud.so from the official release
+        run: |
+          curl -sSL -o /tmp/official.apk \
+            "https://github.com/LyraVoid/FinaSU/releases/download/v1.8.3/FinaSU_v1.8.3_33245-release.apk"
+          for abi in arm64-v8a x86_64 riscv64; do
+            mkdir -p "app/src/main/jniLibs/$abi"
+            unzip -p /tmp/official.apk "lib/$abi/libksud.so" > "app/src/main/jniLibs/$abi/libksud.so"
+            test -s "app/src/main/jniLibs/$abi/libksud.so"
+          done
+          ls -l app/src/main/jniLibs/*/libksud.so
+
+      - name: Generate temporary keystore
+        run: |
+          keytool -genkeypair -alias coui -keyalg RSA -keysize 2048 -validity 3650 \
+            -storepass couipass -keypass couipass -dname "CN=COUI Build" \
+            -storetype JKS -keystore coui.jks
+          {
+            echo "KEYSTORE_FILE=coui.jks"
+            echo "KEYSTORE_PASSWORD=couipass"
+            echo "KEY_ALIAS=coui"
+            echo "KEY_PASSWORD=couipass"
+          } >> gradle.properties
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build release APK
+        run: ./gradlew assembleRelease --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: coui-manager-release
+          path: manager/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
