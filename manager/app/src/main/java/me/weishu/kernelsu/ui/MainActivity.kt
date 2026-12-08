@@ -808,9 +808,10 @@ fun MainScreen(
         }
 
         val wallpaperActive = LocalFolkWallpaperTokens.current != null
-        if (UiStyle.isCoui(LocalUiStyle.current)) {
+        if (UiStyle.isCoui(LocalUiStyle.current) && Build.VERSION.SDK_INT >= 34) {
             // The COUI shell owns its own navigation surface, so it ignores the Material 3
-            // floating/rail preference and follows the window shape instead.
+            // floating/rail preference and follows the window shape instead. Below API 34 the COUI
+            // capsule is unavailable, so those devices keep the Material 3 bar.
             CouiMainNavHost(
                 mainPagerState = mainPagerState,
                 navigationBadge = navigationBadge,
