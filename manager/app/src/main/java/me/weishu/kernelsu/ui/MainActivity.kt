@@ -99,6 +99,7 @@ import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ksuApp
+import me.weishu.kernelsu.data.model.UiStyle
 import me.weishu.kernelsu.ui.component.security.AuthenticationHost
 import me.weishu.kernelsu.ui.component.security.AppLockGate
 import me.weishu.kernelsu.ui.component.security.LocalAppUnlocked
@@ -117,6 +118,7 @@ import me.weishu.kernelsu.ui.component.bottombar.NavBarVisibilityConfig
 import me.weishu.kernelsu.ui.component.bottombar.NavMode
 import me.weishu.kernelsu.ui.component.bottombar.NavModeConfig
 import me.weishu.kernelsu.ui.component.bottombar.NavigationBadgeState
+import me.weishu.kernelsu.ui.component.bottombar.CouiMainNavHost
 import me.weishu.kernelsu.ui.component.bottombar.SideRail
 import me.weishu.kernelsu.ui.component.bottombar.floatingBarReservedHeight
 import me.weishu.kernelsu.ui.component.bottombar.isRealTimeBlurAvailable
@@ -806,7 +808,16 @@ fun MainScreen(
         }
 
         val wallpaperActive = LocalFolkWallpaperTokens.current != null
-        if (useNavigationRail) {
+        if (UiStyle.isCoui(LocalUiStyle.current)) {
+            // The COUI shell owns its own navigation surface, so it ignores the Material 3
+            // floating/rail preference and follows the window shape instead.
+            CouiMainNavHost(
+                mainPagerState = mainPagerState,
+                navigationBadge = navigationBadge,
+                sideRail = me.weishu.kernelsu.ui.util.shouldUseNavigationRailInAutoMode(),
+                pagerContent = pagerContent,
+            )
+        } else if (useNavigationRail) {
             val startInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
                 .only(WindowInsetsSides.Start)
             val navBarBottomPadding = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
