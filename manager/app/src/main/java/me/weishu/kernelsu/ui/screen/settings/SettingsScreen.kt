@@ -126,6 +126,7 @@ fun rememberSettingsActions(
         onSetSupportLinksCustomUrl = viewModel::setSupportLinksCustomUrl,
         onSetThemeStoreMode = viewModel::setThemeStoreMode,
         onSetLayoutVariant = viewModel::setLayoutVariant,
+        onSetUiStyle = viewModel::setUiStyle,
         onSetHideHomeFingerprint = viewModel::setHideHomeFingerprint,
         onSetHideHomeZygisk = viewModel::setHideHomeZygisk,
         onSetHideHomeSusfs = viewModel::setHideHomeSusfs,

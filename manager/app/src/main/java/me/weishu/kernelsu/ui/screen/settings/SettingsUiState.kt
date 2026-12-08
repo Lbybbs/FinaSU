@@ -12,6 +12,7 @@ import me.weishu.kernelsu.data.model.LayoutVariant
 import me.weishu.kernelsu.data.model.NomountStatus
 import me.weishu.kernelsu.data.model.SupportLinksStyle
 import me.weishu.kernelsu.data.model.SuiStatus
+import me.weishu.kernelsu.data.model.UiStyle
 import me.weishu.kernelsu.data.themestore.ThemeStoreMode
 
 @Immutable
@@ -36,6 +37,7 @@ data class SettingsUiState(
     val supportLinksCustomUrl: String = "",
     val themeStoreMode: String = ThemeStoreMode.UNSET,
     val layoutVariant: String = LayoutVariant.M3E,
+    val uiStyle: String = UiStyle.M3E,
     val hideHomeFingerprint: Boolean = false,
     val hideHomeZygisk: Boolean = false,
     val hideHomeSusfs: Boolean = false,
@@ -168,6 +170,7 @@ data class SettingsScreenActions(
     val onSetSupportLinksCustomUrl: (String) -> Unit,
     val onSetThemeStoreMode: (String) -> Unit,
     val onSetLayoutVariant: (String) -> Unit,
+    val onSetUiStyle: (String) -> Unit,
     val onSetHideHomeFingerprint: (Boolean) -> Unit,
     val onSetHideHomeZygisk: (Boolean) -> Unit,
     val onSetHideHomeSusfs: (Boolean) -> Unit,

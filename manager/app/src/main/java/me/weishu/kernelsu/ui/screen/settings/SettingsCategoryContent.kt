@@ -60,6 +60,7 @@ import me.weishu.kernelsu.data.model.HomeLayoutStyle
 import me.weishu.kernelsu.data.model.LayoutVariant
 import me.weishu.kernelsu.data.model.NomountDriverState
 import me.weishu.kernelsu.data.model.SupportLinksStyle
+import me.weishu.kernelsu.data.model.UiStyle
 import me.weishu.kernelsu.data.themestore.ThemeStoreMode
 import me.weishu.kernelsu.ui.component.KsuIsValid
 import me.weishu.kernelsu.ui.component.folkMountWarningText
@@ -318,6 +319,31 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
             )
         }
         item {
+            val supportedUiStyles = UiStyle.supported
+            val uiStyleItems = supportedUiStyles.map { style ->
+                stringResource(
+                    when (style) {
+                        UiStyle.COUI -> R.string.ui_style_coui
+                        else -> R.string.ui_style_m3e
+                    }
+                )
+            }
+            val selectedUiStyle =
+                supportedUiStyles.indexOf(UiStyle.fromValue(uiState.uiStyle)).coerceAtLeast(0)
+            SegmentedDropdownItem(
+                icon = Icons.Filled.Palette,
+                title = stringResource(id = R.string.settings_ui_style),
+                summary = stringResource(id = R.string.settings_ui_style_summary),
+                items = uiStyleItems,
+                selectedIndex = selectedUiStyle,
+                onItemSelected = { index ->
+                    actions.onSetUiStyle(
+                        supportedUiStyles.getOrElse(index) { UiStyle.M3E }
+                    )
+                }
+            )
+        }
+        item(visible = !UiStyle.hidesMaterialOnlyOptions(uiState.uiStyle)) {
             val supportedLayoutVariants = LayoutVariant.supported
             val layoutVariantItems = supportedLayoutVariants.map { variant ->
                 stringResource(

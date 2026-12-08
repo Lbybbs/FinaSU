@@ -526,6 +526,10 @@
     <string name="settings_layout_variant_summary">Use Material 3 Expressive large titles with a collapsible inline search bar, or keep the classic compact top bars everywhere.</string>
     <string name="settings_layout_variant_traditional">Traditional</string>
     <string name="settings_layout_variant_m3e">M3E</string>
+    <string name="settings_ui_style">UI style</string>
+    <string name="settings_ui_style_summary">Choose the visual language of the manager. The COUI style paints ColorOS 17 components and keeps your Monet colours and dark/light theme.</string>
+    <string name="ui_style_m3e">Material 3 Expressive</string>
+    <string name="ui_style_coui">COUI (ColorOS 17)</string>
     <string name="plugin_search_hint">Search plugins</string>
     <string name="superuser_search_hint">Search apps</string>
     <string name="module_search_hint">Search modules</string>

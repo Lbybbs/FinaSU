@@ -8,6 +8,8 @@ import android.system.Os
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
+import com.itos.coui.material3.CouiMaterial3Style
+import com.itos.coui.theme.Coui
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.data.security.SecurityRepository
 import me.weishu.kernelsu.data.security.SecurityRepositoryImpl
@@ -54,6 +56,9 @@ class KernelSUApplication : Application(), ViewModelStoreOwner {
     override fun onCreate() {
         super.onCreate()
         ksuApp = this
+        // Must run before any Compose UI is created and only once per process. The M3-backed style
+        // makes the COUI component set inherit the manager's Monet palette and typography.
+        Coui.initialize(defaultStyle = CouiMaterial3Style())
         me.weishu.kernelsu.data.sui.SuiPermissionHost.attach(this)
 
         if (!isUserUnlocked()) {

@@ -90,10 +90,17 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import me.weishu.kernelsu.ui.isCouiStyle
 import me.weishu.kernelsu.ui.navigation3.navOrigin
 import me.weishu.kernelsu.ui.theme.FolkMotion
 import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 import me.weishu.kernelsu.wallpaper.WallpaperSurfaceRole
+import com.itos.coui.layout.Group as CouiGroup
+import com.itos.coui.layout.Item as CouiItem
+import com.itos.coui.layout.Divider as CouiDivider
+import com.itos.coui.switch.Switch as CouiSwitch
+import com.itos.coui.text.Text as CouiText
+import com.itos.coui.text.CouiTextKind as CouiTextKind
 
 val LocalListItemShapes = compositionLocalOf<ListItemShapes?> { null }
 private val SegmentedOuterRadius = 16.dp
@@ -212,6 +219,11 @@ fun SegmentedColumn(
 ) {
     if (content.isEmpty()) return
 
+    if (isCouiStyle) {
+        CouiSettingGroup(modifier = modifier, title = title, rows = content)
+        return
+    }
+
     Column(modifier = modifier) {
         if (title.isNotEmpty()) {
             Text(
@@ -265,6 +277,15 @@ fun SegmentedColumn(
 ) {
     val entries = SegmentedColumnScope().apply(content).entries
     if (entries.isEmpty()) return
+
+    if (isCouiStyle) {
+        CouiSettingGroup(
+            modifier = modifier,
+            title = title,
+            rows = entries.filter { it.visible }.map { it.content },
+        )
+        return
+    }
 
     Column(modifier = modifier) {
         if (title.isNotEmpty()) {
@@ -781,6 +802,7 @@ fun SegmentedSliderItem(
                 } else {
                     Slider(
                         state = sliderState,
+                        onValueChange = { sliderState.value = it },
                         onValueChangeFinished = { onValueChangeFinished(sliderState.value) },
                         enabled = enabled,
                         modifier = Modifier.fillMaxWidth(),
@@ -1025,4 +1047,24 @@ fun SegmentedTextField(
             }
         }
     )
+}
+
+/**
+ * COUI counterpart of [SegmentedColumn]: a single rounded COUI card holding the supplied rows,
+ * separated by inset dividers. The rows keep their own COUI rendering, so a caller that already
+ * builds rows through this file does not need its own style branch.
+ */
+@Composable
+private fun CouiSettingGroup(
+    modifier: Modifier,
+    title: String,
+    rows: List<@Composable () -> Unit>,
+) {
+    if (rows.isEmpty()) return
+    CouiGroup(modifier = modifier, title = title.ifEmpty { null }) {
+        rows.forEachIndexed { index, row ->
+            if (index > 0) CouiDivider()
+            row()
+        }
+    }
 }

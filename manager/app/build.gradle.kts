@@ -230,6 +230,11 @@ dependencies {
 
     implementation(libs.reorderable)
 
+    // COUI component set (ColorOS 17 look) used by the switchable `coui` UI style.
+    implementation(libs.coui)
+    implementation(libs.coui.material3)
+    implementation(libs.coui.icons)
+
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 

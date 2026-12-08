@@ -330,6 +330,7 @@ open class MainActivity : FragmentActivity() {
                     url = uiState.supportLinksCustomUrl,
                 ),
                 LocalLayoutVariant provides uiState.layoutVariant,
+                LocalUiStyle provides uiState.uiStyle,
                 LocalWallpaperPage provides wallpaperPage,
                 LocalCapabilityState provides capability,
                 LocalAppAuthenticator provides authenticationSession.authenticator,

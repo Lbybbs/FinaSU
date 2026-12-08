@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import me.weishu.kernelsu.data.model.HomeLayoutStyle
 import me.weishu.kernelsu.data.model.LayoutVariant
 import me.weishu.kernelsu.data.model.SupportLinksStyle
+import me.weishu.kernelsu.data.model.UiStyle
 import me.weishu.kernelsu.ui.theme.AppSettings
 
 @Immutable
@@ -18,4 +19,5 @@ data class MainActivityUiState(
     val supportLinksCustomSubtitle: String = "",
     val supportLinksCustomUrl: String = "",
     val layoutVariant: String = LayoutVariant.M3E,
+    val uiStyle: String = UiStyle.M3E,
 )

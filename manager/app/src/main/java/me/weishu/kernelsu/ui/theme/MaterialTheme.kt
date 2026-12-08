@@ -16,6 +16,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.core.view.WindowInsetsControllerCompat
 import com.materialkolor.PaletteStyle
+import com.itos.coui.theme.LocalCouiDarkTheme
+import me.weishu.kernelsu.data.model.UiStyle
+import me.weishu.kernelsu.ui.LocalUiStyle
 import me.weishu.kernelsu.ui.webui.MonetColorsProvider
 import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 import me.weishu.kernelsu.wallpaper.LocalWallpaperDim
@@ -161,7 +164,17 @@ fun MaterialKernelSUTheme(
                 LocalFolkWallpaperTokens provides wallpaperTokens,
             ) {
                 if (preview == null) MonetColorsProvider.UpdateCss(colorScheme)
-                content()
+                // The COUI component set resolves its palette through `CouiMaterial3Style`, which
+                // reads this very `MaterialTheme`. Only the dark/light polarity has to be handed
+                // over explicitly, because a forced light/dark mode is not visible to
+                // `isSystemInDarkTheme()` inside COUI.
+                if (UiStyle.isCoui(LocalUiStyle.current)) {
+                    CompositionLocalProvider(LocalCouiDarkTheme provides darkTheme) {
+                        content()
+                    }
+                } else {
+                    content()
+                }
             }
         }
     )
