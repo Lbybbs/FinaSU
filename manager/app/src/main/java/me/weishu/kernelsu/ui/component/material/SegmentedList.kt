@@ -651,6 +651,10 @@ fun SegmentedSwitchItem(
     requireStationaryTap: Boolean = true,
     onCheckedChange: (Boolean) -> Unit,
 ) {
+    if (isCouiStyle) {
+        CouiSwitchSetting(icon, title, summary, checked, enabled, onCheckedChange)
+        return
+    }
     val haptic = LocalHapticFeedback.current
     val interactionSource = remember { MutableInteractionSource() }
     val dragged = remember { mutableStateOf(false) }
@@ -1067,4 +1071,39 @@ private fun CouiSettingGroup(
             row()
         }
     }
+}
+
+/**
+ * COUI counterpart of [SegmentedSwitchItem]: the whole row toggles the value and the switch
+ * mirrors it, including a drag on the switch itself.
+ */
+@Composable
+private fun CouiSwitchSetting(
+    icon: ImageVector?,
+    title: String,
+    summary: String?,
+    checked: Boolean,
+    enabled: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    val iconSlot: (@Composable () -> Unit)? = icon?.let { vector ->
+        { Icon(vector, contentDescription = null) }
+    }
+    val summarySlot: (@Composable () -> Unit)? = summary?.let { text ->
+        { CouiText(text = text, kind = CouiTextKind.ItemSummary) }
+    }
+    CouiItem(
+        icon = iconSlot,
+        title = { CouiText(text = title, kind = CouiTextKind.ItemTitle) },
+        summary = summarySlot,
+        trailing = {
+            CouiSwitch(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                enabled = enabled,
+            )
+        },
+        onClick = if (enabled) ({ onCheckedChange(!checked) }) else null,
+        enabled = enabled,
+    )
 }
