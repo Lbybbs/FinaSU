@@ -73,6 +73,7 @@ import me.weishu.kernelsu.ui.component.material.SegmentedSliderItem
 import me.weishu.kernelsu.ui.component.material.SegmentedSwitchItem
 import me.weishu.kernelsu.ui.component.material.SliderTrackConfig
 import me.weishu.kernelsu.ui.component.material.TonalCard
+import me.weishu.kernelsu.ui.isCouiStyle
 
 private val SectionModifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp)
 
@@ -213,6 +214,9 @@ private fun NavLayoutSection() {
 
 @Composable
 private fun NavModeSection() {
+    // The COUI shell picks its own navigation form from the window shape, so the Material 3
+    // floating/rail switches would be dead controls under that style.
+    if (isCouiStyle) return
     val navModeRevision by NavModeConfig.revision.collectAsState()
     val navMode = remember(navModeRevision) { NavModeConfig.mode }
     val floatingRevision by FloatingBarConfig.revision.collectAsState()
